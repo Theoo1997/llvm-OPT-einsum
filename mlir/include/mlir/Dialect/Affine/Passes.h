@@ -71,6 +71,10 @@ createAffineDataCopyGenerationPass();
 std::unique_ptr<OperationPass<func::FuncOp>>
 createAffineScalarReplacementPass();
 
+/// Performs proposed einsum optimizations
+std::unique_ptr<mlir::Pass> createOptimizeEinsumPass();
+
+
 /// Creates a pass that transforms perfectly nested loops with independent
 /// bounds into a single loop.
 std::unique_ptr<OperationPass<func::FuncOp>> createLoopCoalescingPass();

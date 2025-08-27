@@ -199,6 +199,15 @@ def AffineLoopTiling : Pass<"affine-loop-tile", "func::FuncOp"> {
   ];
 }
 
+def OptimizeEinsum : Pass<"optimize-einsum", "mlir::ModuleOp"> {
+  let summary = "Einsum optimization pass";
+  let description = [{
+    Placeholder pass for Einsum-related optimizations in the Affine stack.
+  }];
+  let constructor = "mlir::affine::createOptimizeEinsumPass()";
+}
+
+
 def AffineLoopUnroll : Pass<"affine-loop-unroll", "func::FuncOp"> {
   let summary = "Unroll affine loops";
   let constructor = "mlir::affine::createLoopUnrollPass()";
