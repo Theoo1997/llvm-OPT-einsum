@@ -1,0 +1,16 @@
+{
+  "op_id": "simple_matmul",
+  "linalg_generic_blueprint": {
+    "iterator_types": ["parallel", "parallel", "reduction"],
+    "inputs": [
+      { "shape": [64, 64], "map": "(d0, d1, d2) -> (d0, d2)", "dtype": "f32" },
+      { "shape": [64, 64], "map": "(d0, d1, d2) -> (d2, d1)", "dtype": "f32" }
+    ],
+    "outputs": [
+      { "shape": [64, 64], "map": "(d0, d1, d2) -> (d0, d1)", "dtype": "f32" }
+    ]
+  },
+  "transform_pipeline": {
+    "tile_sizes": [8, 8, 8]
+  }
+}

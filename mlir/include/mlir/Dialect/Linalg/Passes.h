@@ -65,6 +65,13 @@ std::unique_ptr<Pass> createLinalgGeneralizationPass();
 /// work on primitive types, if possible.
 std::unique_ptr<Pass> createLinalgDetensorizePass();
 
+/// Create a pass that generates a linalg.generic from a JSON einsum schedule.
+std::unique_ptr<Pass> createJsonToLinalgPass();
+
+/// Create a pass that applies tiling, vectorization, and vector lowering
+/// to linalg.generic ops annotated with tile_sizes attributes.
+std::unique_ptr<Pass> createEinsumTransformPipelinePass();
+
 //===----------------------------------------------------------------------===//
 // Registration
 //===----------------------------------------------------------------------===//

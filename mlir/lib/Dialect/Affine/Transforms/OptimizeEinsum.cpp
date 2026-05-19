@@ -12,6 +12,8 @@
 //
 //===----------------------------------------------------------------------===//
 
+#include "mlir/Dialect/Affine/Passes.h"
+
 #include "mlir/Dialect/Affine/Analysis/LoopAnalysis.h"
 #include "mlir/Dialect/Affine/IR/AffineOps.h"
 #include "mlir/Dialect/Affine/Utils.h"
@@ -31,20 +33,23 @@
 #include "llvm/ADT/DenseSet.h"
 #include "llvm/ADT/SmallVector.h"
 
+#define DEBUG_TYPE "opt-einsum"
+
+namespace mlir {
+namespace affine {
+#define GEN_PASS_DEF_OPTIMIZEEINSUM
+#include "mlir/Dialect/Affine/Passes.h.inc"
+} // namespace affine
+} // namespace mlir
+
 using namespace mlir;
 using namespace mlir::affine;
 namespace func = mlir::func;
 
 namespace {
 
-
-struct OptEinsum : public PassWrapper<OptEinsum, OperationPass<func::FuncOp>> {
-  MLIR_DEFINE_EXPLICIT_INTERNAL_INLINE_TYPE_ID(OptEinsum)
-
-  StringRef getArgument() const final { return "optimize-einsum"; }
-  StringRef getDescription() const final {
-    return "Optimize Einsum";
-  }
+struct OptEinsum
+    : public affine::impl::OptimizeEinsumBase<OptEinsum> {
 
   void runOnOperation() override;
 

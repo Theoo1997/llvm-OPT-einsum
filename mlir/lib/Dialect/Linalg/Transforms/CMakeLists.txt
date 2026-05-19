@@ -20,6 +20,7 @@ add_mlir_dialect_library(MLIRLinalgTransforms
   HoistPadding.cpp
   InlineScalarOperands.cpp
   Interchange.cpp
+  JsonToLinalgPass.cpp
   Loops.cpp
   NamedOpConversions.cpp
   Padding.cpp
@@ -30,6 +31,7 @@ add_mlir_dialect_library(MLIRLinalgTransforms
   SwapExtractSliceWithFillPatterns.cpp
   Tiling.cpp
   TilingInterfaceImpl.cpp
+  EinsumTransformPipelinePass.cpp
   Transforms.cpp
   Vectorization.cpp
 
@@ -60,6 +62,7 @@ add_mlir_dialect_library(MLIRLinalgTransforms
   MLIRMemRefDialect
   MLIRMemRefTransforms
   MLIRLinalgDialect
+  MLIRAsmParser
   MLIRLinalgUtils
   MLIRSCFDialect
   MLIRSCFTransforms
