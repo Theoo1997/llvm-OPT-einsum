@@ -145,4 +145,72 @@ def LinalgDetensorize : InterfacePass<"linalg-detensorize", "FunctionOpInterface
   ];
 }
 
+def JsonToLinalg : Pass<"generate-linalg-from-json", "ModuleOp"> {
+  let summary = "Generate linalg.generic from a JSON einsum schedule";
+  let description = [{
+    Reads a JSON blueprint file describing an einsum tensor contraction and
+    emits a func.func containing a linalg.generic whose iterator ordering,
+    indexing maps, tensor shapes, and element types are all driven by the JSON.
+
+    The JSON schema expects:
+      - "op_id": string (used as the function name)
+      - "linalg_generic_blueprint.iterator_types": ["parallel"|"reduction", ...]
+      - "linalg_generic_blueprint.inputs": [{shape, map, dtype}, ...]
+      - "linalg_generic_blueprint.outputs": [{shape, map, dtype}, ...]
+  }];
+  let constructor = "mlir::createJsonToLinalgPass()";
+  let options = [
+    Option<"jsonFilePath", "json-path", "std::string",
+           /*default=*/"\"optimal_schedule.json\"",
+           "Path to the JSON blueprint file">
+  ];
+  let dependentDialects = [
+    "linalg::LinalgDialect",
+    "func::FuncDialect",
+    "arith::ArithDialect",
+    "tensor::TensorDialect"
+  ];
+}
+
+def EinsumTransformPipeline
+    : Pass<"einsum-transform-pipeline", "func::FuncOp"> {
+  let summary = "Apply tiling, vectorization, and lowering to einsum generics";
+  let description = [{
+    Reads the `tile_sizes` attribute from a func.func (emitted by
+    --generate-linalg-from-json):
+
+    0. (Optional) Pack operands using tensor.pack for contiguous tile layout
+    1. Tile the linalg.generic using scf.for loops
+    2. Fold unit-extent dimensions and canonicalize
+    3. Vectorize the tiled micro-kernel
+    4. Lower vector.contract to outerproduct form
+    5. Hoist loop-invariant vector transfers
+
+    Usage:
+      mlir-opt input.mlir \
+        --generate-linalg-from-json='json-path=schedule.json' \
+        --einsum-transform-pipeline
+      mlir-opt input.mlir \
+        --generate-linalg-from-json='json-path=schedule.json' \
+        --einsum-transform-pipeline='enable-packing=true'
+  }];
+  let constructor = "mlir::createEinsumTransformPipelinePass()";
+  let dependentDialects = [
+    "linalg::LinalgDialect",
+    "scf::SCFDialect",
+    "func::FuncDialect",
+    "arith::ArithDialect",
+    "tensor::TensorDialect",
+    "vector::VectorDialect"
+  ];
+  let options = [
+    Option<"enablePacking", "enable-packing", "bool", /*default=*/"false",
+           "Pack operands with tensor.pack before tiling for contiguous "
+           "cache-line-aligned tile layout (BLIS-style).">,
+    Option<"lastStep", "last-step", "unsigned", /*default=*/"3",
+           "Last pipeline step to execute (1=tile only, 2=tile+vectorize, "
+           "3=full pipeline). Steps: C1=tile, C2=vectorize, C3=hoist+outerproduct.">
+  ];
+}
+
 #endif // MLIR_DIALECT_LINALG_PASSES

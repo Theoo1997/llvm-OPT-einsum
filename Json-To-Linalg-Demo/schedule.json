@@ -1,0 +1,29 @@
+{
+  "op_id": "gemm_demo",
+  "_comment": "Canonical GEMM matching the StableHLO einsum example ik,kj->ij with A:60x4096, B:4096x1024, C:60x1024. No loop_permutation, no register_block; baseline JSON pipeline only.",
+  "linalg_generic_blueprint": {
+    "iterator_types": ["parallel", "parallel", "reduction"],
+    "inputs": [
+      {
+        "shape": [60, 4096],
+        "map": "(d0, d1, d2) -> (d0, d2)",
+        "dtype": "f32"
+      },
+      {
+        "shape": [4096, 1024],
+        "map": "(d0, d1, d2) -> (d2, d1)",
+        "dtype": "f32"
+      }
+    ],
+    "outputs": [
+      {
+        "shape": [60, 1024],
+        "map": "(d0, d1, d2) -> (d0, d1)",
+        "dtype": "f32"
+      }
+    ]
+  },
+  "transform_pipeline": {
+    "tile_sizes": [4, 8, 8]
+  }
+}
